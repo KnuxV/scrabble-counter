@@ -1,6 +1,6 @@
 """Tests for Scrabble scoring implementation."""
 import pytest
-from score import get_letter_value, calculate_score, calculate_score_with_multipliers
+from score import get_letter_value, calculate_score, calculate_score_with_multipliers, calculate_score_with_word_multiplier, calculate_score_with_all_multipliers
 
 
 class TestGetLetterValue:
@@ -261,3 +261,78 @@ class TestCalculateScoreWithMultipliers:
         # HeLLo: H=4, e=1, L=1, L=1, o=1 = 8
         # Position 0 (H) doubled: H(2x)=8, e=1, L=1, L=1, o=1 = 12
         assert calculate_score_with_multipliers('HeLLo', {0: 2}) == 12
+
+
+class TestCalculateScoreWithWordMultiplier:
+    """Tests for the calculate_score_with_word_multiplier function."""
+
+    def test_no_word_multiplier(self):
+        """Test with word multiplier of 1 (no change)."""
+        assert calculate_score_with_word_multiplier('CAT') == calculate_score('CAT')
+        assert calculate_score_with_word_multiplier('CAT', 1) == calculate_score('CAT')
+
+    def test_double_word_score(self):
+        """Test double word score multiplier."""
+        # CAT = 3 + 1 + 1 = 5, doubled = 10
+        assert calculate_score_with_word_multiplier('CAT', 2) == 10
+        # DOG = 2 + 1 + 2 = 5, doubled = 10
+        assert calculate_score_with_word_multiplier('DOG', 2) == 10
+
+    def test_triple_word_score(self):
+        """Test triple word score multiplier."""
+        # CAT = 5, tripled = 15
+        assert calculate_score_with_word_multiplier('CAT', 3) == 15
+        # ZOO = 12, tripled = 36
+        assert calculate_score_with_word_multiplier('ZOO', 3) == 36
+
+    def test_empty_word(self):
+        """Test with empty word."""
+        assert calculate_score_with_word_multiplier('') == 0
+        assert calculate_score_with_word_multiplier('', 2) == 0
+
+    def test_single_letter(self):
+        """Test single letter with word multiplier."""
+        assert calculate_score_with_word_multiplier('A', 2) == 2
+        assert calculate_score_with_word_multiplier('A', 3) == 3
+        assert calculate_score_with_word_multiplier('Z', 2) == 20
+
+    def test_known_words(self):
+        """Test word multipliers on known words."""
+        # PYTHON = 14, doubled = 28
+        assert calculate_score_with_word_multiplier('PYTHON', 2) == 28
+        # QUIZ = 22, tripled = 66
+        assert calculate_score_with_word_multiplier('QUIZ', 3) == 66
+        # JAZZ = 29, doubled = 58
+        assert calculate_score_with_word_multiplier('JAZZ', 2) == 58
+
+
+class TestCalculateScoreWithAllMultipliers:
+    """Tests for the calculate_score_with_all_multipliers function."""
+
+    def test_only_word_multiplier(self):
+        """Test with only word multiplier, no letter multipliers."""
+        assert calculate_score_with_all_multipliers('CAT', None, 2) == 10
+        assert calculate_score_with_all_multipliers('CAT', {}, 3) == 15
+
+    def test_only_letter_multipliers(self):
+        """Test with only letter multipliers, no word multiplier."""
+        assert calculate_score_with_all_multipliers('CAT', {1: 2}) == 6
+        assert calculate_score_with_all_multipliers('CAT', {0: 2}) == 8
+
+    def test_both_multipliers(self):
+        """Test with both letter and word multipliers."""
+        # CAT with A(2x) = 3 + 2 + 1 = 6, then doubled = 12
+        assert calculate_score_with_all_multipliers('CAT', {1: 2}, 2) == 12
+        # CAT with C(2x) and A(3x) = 6 + 3 + 1 = 10, then tripled = 30
+        assert calculate_score_with_all_multipliers('CAT', {0: 2, 1: 3}, 3) == 30
+
+    def test_empty_word(self):
+        """Test with empty word and multipliers."""
+        assert calculate_score_with_all_multipliers('', None, 2) == 0
+        assert calculate_score_with_all_multipliers({}, {0: 2}, 2) == 0
+
+    def test_mixed_case_with_both(self):
+        """Test mixed case with both multipliers."""
+        # HeLLo = 8, position 0 doubled then word doubled
+        # H=4, e=1, L=1, L=1, o=1 = 8, position 0 doubled = 8+1+1+1+1 = 12, word doubled = 24
+        assert calculate_score_with_all_multipliers('HeLLo', {0: 2}, 2) == 24

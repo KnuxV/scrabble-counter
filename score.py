@@ -38,6 +38,37 @@ def calculate_score_with_multipliers(word: str, multipliers: dict[int, int] | No
             total += base_value
     return total
 
+def calculate_score_with_word_multiplier(word: str, word_multiplier: int = 1) -> int:
+    """Calculate score with a word-level multiplier (e.g., double/triple word score)
+    
+    Args:
+        word: The word to score
+        word_multiplier: Multiplier for the entire word (default 1, usually 2 or 3)
+    
+    Returns:
+        Total score with word multiplier applied
+    """
+    base_score = calculate_score(word)
+    return base_score * word_multiplier
+
+def calculate_score_with_all_multipliers(
+    word: str, 
+    letter_multipliers: dict[int, int] | None = None,
+    word_multiplier: int = 1
+) -> int:
+    """Calculate score with both letter and word multipliers
+    
+    Args:
+        word: The word to score
+        letter_multipliers: Dict mapping 0-based positions to letter multiplier (2 or 3)
+        word_multiplier: Multiplier for the entire word (default 1, usually 2 or 3)
+    
+    Returns:
+        Total score with all multipliers applied
+    """
+    base_score = calculate_score_with_multipliers(word, letter_multipliers)
+    return base_score * word_multiplier
+
 def main() -> None:
     word = "PYTHON"
     score = calculate_score(word)
