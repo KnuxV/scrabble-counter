@@ -19,6 +19,25 @@ def calculate_score(word: str) -> int:
         total += get_letter_value(letter)
     return total
 
+def calculate_score_with_multipliers(word: str, multipliers: dict[int, int] | None = None) -> int:
+    """Calculate score with letter position multipliers
+    
+    Args:
+        word: The word to score
+        multipliers: Dict mapping 0-based positions to multiplier (2 or 3)
+    
+    Returns:
+        Total score with multipliers applied
+    """
+    total = 0
+    for i, letter in enumerate(word):
+        base_value = get_letter_value(letter)
+        if multipliers and i in multipliers:
+            total += base_value * multipliers[i]
+        else:
+            total += base_value
+    return total
+
 def main() -> None:
     word = "PYTHON"
     score = calculate_score(word)

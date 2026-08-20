@@ -1,6 +1,6 @@
 """Tests for Scrabble scoring implementation."""
 import pytest
-from score import get_letter_value, calculate_score
+from score import get_letter_value, calculate_score, calculate_score_with_multipliers
 
 
 class TestGetLetterValue:
@@ -193,3 +193,71 @@ class TestEdgeCases:
         """Test with various unicode characters."""
         assert calculate_score('αβγ') == 0  # Greek letters not in dict
         assert calculate_score('日本語') == 0  # Japanese characters not in dict
+
+
+class TestCalculateScoreWithMultipliers:
+    """Tests for the calculate_score_with_multipliers function."""
+
+    def test_no_multipliers(self):
+        """Test that without multipliers, results match calculate_score."""
+        word = "CAT"
+        assert calculate_score_with_multipliers(word) == calculate_score(word)
+        assert calculate_score_with_multipliers(word, {}) == calculate_score(word)
+
+    def test_double_letter_multiplier(self):
+        """Test double letter score multipliers."""
+        # Position 1 doubled: C=3, A(2x)=2, T=1 = 6
+        assert calculate_score_with_multipliers('CAT', {1: 2}) == 6
+        # Position 0 doubled: C(2x)=6, A=1, T=1 = 8
+        assert calculate_score_with_multipliers('CAT', {0: 2}) == 8
+        # Position 2 doubled: C=3, A=1, T(2x)=2 = 6
+        assert calculate_score_with_multipliers('CAT', {2: 2}) == 6
+
+    def test_triple_letter_multiplier(self):
+        """Test triple letter score multipliers."""
+        # Position 1 tripled: C=3, A(3x)=3, T=1 = 7
+        assert calculate_score_with_multipliers('CAT', {1: 3}) == 7
+        # Position 0 tripled: C(3x)=9, A=1, T=1 = 11
+        assert calculate_score_with_multipliers('CAT', {0: 3}) == 11
+
+    def test_multiple_multipliers(self):
+        """Test multiple letter multipliers."""
+        # C=3, A(2x)=2, T(2x)=2 = 7
+        assert calculate_score_with_multipliers('CAT', {1: 2, 2: 2}) == 7
+        # C(2x)=6, A(3x)=3, T=1 = 10
+        assert calculate_score_with_multipliers('CAT', {0: 2, 1: 3}) == 10
+
+    def test_longer_word_multipliers(self):
+        """Test multipliers on longer words."""
+        # PYTHON: P=3, Y=4, T=1, H=4, O=1, N=1 = 14
+        # Position 1 (Y) doubled: P=3, Y(2x)=8, T=1, H=4, O=1, N=1 = 18
+        assert calculate_score_with_multipliers('PYTHON', {1: 2}) == 18
+        # Position 0 (P) doubled: P(2x)=6, Y=4, T=1, H=4, O=1, N=1 = 17
+        assert calculate_score_with_multipliers('PYTHON', {0: 2}) == 17
+
+    def test_edge_case_empty_word(self):
+        """Test with empty word."""
+        assert calculate_score_with_multipliers('') == 0
+        assert calculate_score_with_multipliers('', {0: 2}) == 0
+
+    def test_edge_case_single_letter(self):
+        """Test single letter with multiplier."""
+        assert calculate_score_with_multipliers('A', {0: 2}) == 2
+        assert calculate_score_with_multipliers('A', {0: 3}) == 3
+        assert calculate_score_with_multipliers('Z', {0: 2}) == 20
+
+    def test_case_insensitive_with_multipliers(self):
+        """Test that case is handled correctly with multipliers."""
+        # python vs PYTHON should give same score with same multipliers
+        assert calculate_score_with_multipliers('python', {0: 2}) == calculate_score_with_multipliers('PYTHON', {0: 2})
+
+    def test_non_existent_position(self):
+        """Test that non-existent positions don't affect scoring."""
+        # Position 10 doesn't exist in "CAT", should be ignored
+        assert calculate_score_with_multipliers('CAT', {10: 2}) == calculate_score('CAT')
+
+    def test_mixed_case_with_multipliers(self):
+        """Test mixed case words with multipliers."""
+        # HeLLo: H=4, e=1, L=1, L=1, o=1 = 8
+        # Position 0 (H) doubled: H(2x)=8, e=1, L=1, L=1, o=1 = 12
+        assert calculate_score_with_multipliers('HeLLo', {0: 2}) == 12
