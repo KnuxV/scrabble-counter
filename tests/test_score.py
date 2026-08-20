@@ -3,6 +3,52 @@ import pytest
 from score import get_letter_value, calculate_score, calculate_score_with_multipliers, calculate_score_with_word_multiplier, calculate_score_with_all_multipliers
 
 
+class TestGetLetterValueLanguage:
+    """Tests for language-specific letter values."""
+
+    def test_english_letters(self):
+        """Test English letter values."""
+        assert get_letter_value('A', "EN") == 1
+        assert get_letter_value('Z', "EN") == 10
+        assert get_letter_value('K', "EN") == 5
+
+    def test_french_letters(self):
+        """Test French letter values."""
+        assert get_letter_value('A', "FR") == 1
+        assert get_letter_value('Z', "FR") == 10
+        assert get_letter_value('Q', "FR") == 8
+        assert get_letter_value('X', "FR") == 8
+
+    def test_spanish_letters(self):
+        """Test Spanish letter values."""
+        assert get_letter_value('E', "ES") == 1
+        assert get_letter_value('Z', "ES") == 10
+        assert get_letter_value('G', "ES") == 10
+        assert get_letter_value('X', "ES") == 10
+
+    def test_italian_letters(self):
+        """Test Italian letter values."""
+        assert get_letter_value('A', "IT") == 1
+        assert get_letter_value('Z', "IT") == 10
+        assert get_letter_value('K', "IT") == 0
+
+    def test_case_insensitive_language(self):
+        """Test that language codes are case-insensitive."""
+        assert get_letter_value('A', "en") == get_letter_value('A', "EN")
+        assert get_letter_value('A', "Fr") == get_letter_value('A', "FR")
+
+    def test_unknown_language_falls_back_to_english(self):
+        """Test that unknown language falls back to English."""
+        assert get_letter_value('A', "XX") == get_letter_value('A', "EN")
+
+    def test_unknown_letter_in_any_language(self):
+        """Test that unknown letters return 0 in any language."""
+        assert get_letter_value('@', "EN") == 0
+        assert get_letter_value('@', "FR") == 0
+        assert get_letter_value('@', "ES") == 0
+        assert get_letter_value('@', "IT") == 0
+
+
 class TestGetLetterValue:
     """Tests for the get_letter_value function."""
 
@@ -172,6 +218,40 @@ class TestCalculateScore:
         for letter in 'QZ':
             assert calculate_score(letter) == 10
             assert calculate_score(letter.lower()) == 10
+
+
+class TestCalculateScoreLanguage:
+    """Tests for language-specific scoring."""
+
+    def test_english_word_scoring(self):
+        """Test word scoring in English."""
+        assert calculate_score('CAT', "EN") == 5
+        assert calculate_score('ZOO', "EN") == 12
+        assert calculate_score('PYTHON', "EN") == 14
+
+    def test_french_word_scoring(self):
+        """Test word scoring in French."""
+        assert calculate_score('CAT', "FR") == 5
+        assert calculate_score('CHEVAL', "FR") == 14
+
+    def test_spanish_word_scoring(self):
+        """Test word scoring in Spanish."""
+        assert calculate_score('CASA', "ES") == 6
+        assert calculate_score('JARRA', "ES") == 12
+
+    def test_italian_word_scoring(self):
+        """Test word scoring in Italian."""
+        assert calculate_score('CANE', "IT") == 6
+        assert calculate_score('ZEBRA', "IT") == 16
+
+    def test_mixed_case_with_language(self):
+        """Test mixed case with different languages."""
+        assert calculate_score('cAt', "EN") == calculate_score('CAT', "EN")
+        assert calculate_score('cAt', "FR") == calculate_score('CAT', "FR")
+
+    def test_default_language_is_english(self):
+        """Test that default language is English."""
+        assert calculate_score('CAT') == calculate_score('CAT', "EN")
 
 
 class TestEdgeCases:
