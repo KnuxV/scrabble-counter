@@ -36,6 +36,15 @@ def get_letter_value(letter: str, lang: str = "EN") -> int:
             'F': 4, 'H': 4, 'V': 4, 'W': 4, 'Y': 4,
             'J': 8, 'X': 8,
             'Q': 10, 'Z': 10
+        },
+        "DE": {
+            'A': 1, 'D': 1, 'E': 1, 'I': 1, 'N': 1, 'R': 1, 'S': 1, 'T': 1, 'U': 1,
+            'G': 2, 'H': 2, 'L': 2, 'O': 2,
+            'B': 3, 'M': 3, 'W': 3, 'Z': 3,
+            'C': 4, 'F': 4, 'K': 4, 'P': 4,
+            'J': 6, 'V': 6,
+            'X': 8,
+            'Q': 10, 'Y': 10
         }
     }
     lang_values = values.get(lang.upper(), values["EN"])
@@ -105,7 +114,7 @@ def calculate_score_with_all_multipliers(
 def main() -> None:
     parser = argparse.ArgumentParser(description="Calculate Scrabble word scores")
     parser.add_argument("word", help="The word to score")
-    parser.add_argument("-l", "--lang", default="EN", choices=["EN", "FR", "ES", "IT"],
+    parser.add_argument("-l", "--lang", default="EN", choices=["EN", "FR", "ES", "IT", "DE"],
                         help="Language code (default: EN)")
     parser.add_argument("-d", "--double", action="store_true",
                         help="Double word score")

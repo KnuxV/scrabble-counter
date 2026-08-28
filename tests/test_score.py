@@ -416,3 +416,14 @@ class TestCalculateScoreWithAllMultipliers:
         # HeLLo = 8, position 0 doubled then word doubled
         # H=4, e=1, L=1, L=1, o=1 = 8, position 0 doubled = 8+1+1+1+1 = 12, word doubled = 24
         assert calculate_score_with_all_multipliers('HeLLo', {0: 2}, 2) == 24
+
+class TestGerman:
+    """Tests for the German letter values."""
+
+    def test_german_letters(self):
+        assert get_letter_value('A', "DE") == 1
+        assert get_letter_value('Y', "DE") == 10
+        assert get_letter_value('D', "DE") == 1
+
+    def test_german_word_scoring(self):
+        assert calculate_score('HALLO', "DE") == 9  # H=2, A=1, L=2, L=2, O=2
