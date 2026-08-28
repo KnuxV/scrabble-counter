@@ -49,6 +49,18 @@ class TestGetLetterValueLanguage:
         assert get_letter_value('@', "IT") == 0
 
 
+class TestPortuguese:
+    """Tests for the Portuguese letter values."""
+
+    def test_portuguese_letters(self):
+        assert get_letter_value('A', "PT") == 1
+        assert get_letter_value('Z', "PT") == 8
+        assert get_letter_value('M', "PT") == 1
+
+    def test_portuguese_word_scoring(self):
+        assert calculate_score('CASA', "PT") == 5  # C=2, A=1, S=1, A=1
+
+
 class TestGetLetterValue:
     """Tests for the get_letter_value function."""
 
